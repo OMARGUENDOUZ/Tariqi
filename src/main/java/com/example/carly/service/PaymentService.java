@@ -1,5 +1,6 @@
 package com.example.carly.service;
 
+import com.example.carly.exception.BusinessRuleException;
 import com.example.carly.exception.ResourceNotFoundException;
 import com.example.carly.model.Payment;
 import com.example.carly.model.PaymentStatus;
@@ -9,6 +10,7 @@ import com.example.carly.repository.StudentRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.Date;
@@ -27,7 +29,9 @@ public class PaymentService {
         this.studentRepository = studentRepository;
     }
 
+    @Transactional
     public Payment recordPayment(Long studentId, BigDecimal amount) {
+        validateAmount(amount);
         Student student = studentRepository.findById(studentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Student", studentId));
         Payment payment = new Payment();
@@ -50,24 +54,43 @@ public class PaymentService {
         return paymentRepository.findById(id);
     }
 
+    @Transactional
     public Payment create(Payment payment) {
+        validateAmount(payment.getAmount());
         return paymentRepository.save(payment);
     }
 
+    @Transactional
     public Payment update(long id, Payment patch) {
         Payment existing = paymentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Payment", id));
-        existing.setStudent(patch.getStudent());
-        existing.setStatus(patch.getStatus());
-        existing.setAmount(patch.getAmount());
-        existing.setDate(patch.getDate());
+        if (patch.getStudent() != null) {
+            existing.setStudent(patch.getStudent());
+        }
+        if (patch.getStatus() != null) {
+            existing.setStatus(patch.getStatus());
+        }
+        if (patch.getAmount() != null) {
+            validateAmount(patch.getAmount());
+            existing.setAmount(patch.getAmount());
+        }
+        if (patch.getDate() != null) {
+            existing.setDate(patch.getDate());
+        }
         return paymentRepository.save(existing);
     }
 
+    @Transactional
     public void deleteById(long id) {
         if (!paymentRepository.existsById(id)) {
             throw new ResourceNotFoundException("Payment", id);
         }
         paymentRepository.deleteById(id);
+    }
+
+    private void validateAmount(BigDecimal amount) {
+        if (amount == null || amount.signum() <= 0) {
+            throw new BusinessRuleException("INVALID_PAYMENT_AMOUNT", "Payment amount must be greater than zero");
+        }
     }
 }

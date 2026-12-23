@@ -8,12 +8,15 @@ import lombok.NonNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 
 @Repository
 public interface ExamRepository extends JpaRepository<@NonNull ExamStudent, @NonNull Long> {
 
     List<ExamStudent> findByStudentId(Long studentId);
+
+    List<ExamStudent> findByStudentIdIn(Collection<Long> studentIds);
 
     List<ExamStudent> findByStatus(ExamStatus status);
 
@@ -26,4 +29,6 @@ public interface ExamRepository extends JpaRepository<@NonNull ExamStudent, @Non
     List<ExamStudent> findByExamSlotId(Long examSlotId);
 
     boolean existsByStudentIdAndCategoryAndResult(Long studentId, ExamCategory category, ExamResult result);
+
+    boolean existsByStudentIdAndCategoryAndStatus(Long studentId, ExamCategory category, ExamStatus status);
 }

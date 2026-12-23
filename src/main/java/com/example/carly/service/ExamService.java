@@ -92,6 +92,10 @@ public class ExamService {
 
         checkEligibility(student, category);
 
+        if (examRepository.existsByStudentIdAndCategoryAndStatus(student.getId(), category, ExamStatus.PLANNED)) {
+            throw new ExamRegistrationException("Student already has a planned " + category + " exam");
+        }
+
         Pricing pricing = pricingRepository.findByLicenseCategoryAndActiveTrue(student.getRequestedLicense())
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "No active pricing found for category: " + student.getRequestedLicense()));
