@@ -7,4 +7,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface InvoiceRepository extends JpaRepository<@NonNull Invoice, @NonNull Long> {
+
+    boolean existsByStudentId(Long studentId);
 }

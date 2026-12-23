@@ -1,15 +1,19 @@
 package com.example.carly.service;
 
 import com.example.carly.dto.StudentFilterDto;
+import com.example.carly.exception.BusinessRuleException;
 import com.example.carly.exception.ResourceNotFoundException;
 import com.example.carly.model.*;
 import com.example.carly.repository.ExamRepository;
+import com.example.carly.repository.InvoiceRepository;
+import com.example.carly.repository.PaymentRepository;
 import com.example.carly.repository.StudentRepository;
 import com.example.carly.specification.StudentSpecifications;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
@@ -21,11 +25,17 @@ public class StudentService {
 
     private final ExamRepository examRepository;
     private final StudentRepository studentRepository;
+    private final PaymentRepository paymentRepository;
+    private final InvoiceRepository invoiceRepository;
 
     public StudentService(StudentRepository studentRepository,
-                          ExamRepository examRepository) {
+                          ExamRepository examRepository,
+                          PaymentRepository paymentRepository,
+                          InvoiceRepository invoiceRepository) {
         this.studentRepository = studentRepository;
         this.examRepository = examRepository;
+        this.paymentRepository = paymentRepository;
+        this.invoiceRepository = invoiceRepository;
     }
 
     public List<Student> findWithFilters(StudentFilterDto filters) {
@@ -134,10 +144,16 @@ public class StudentService {
         return studentRepository.save(existing);
     }
 
+    @Transactional
     public void deleteById(Long id) {
         if (!studentRepository.existsById(id)) {
             throw new ResourceNotFoundException("Student", id);
         }
+        if (paymentRepository.existsByStudent_Id(id) || invoiceRepository.existsByStudentId(id)) {
+            throw new BusinessRuleException("STUDENT_HAS_FINANCIAL_RECORDS",
+                    "Student has payments or invoices and cannot be deleted");
+        }
+        examRepository.deleteByStudentId(id);
         studentRepository.deleteById(id);
     }
 
