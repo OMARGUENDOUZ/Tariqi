@@ -47,7 +47,7 @@ public class Student {
         private Date inscriptionDate;
         @Column(nullable = false)
         private LicenseCategory requestedLicense;
-        @ElementCollection
+        @ElementCollection(fetch = FetchType.EAGER)
         @CollectionTable(name = "owned_licenses", joinColumns = @JoinColumn(name = "student_id"))
         private List<License> ownedLicense;
 
