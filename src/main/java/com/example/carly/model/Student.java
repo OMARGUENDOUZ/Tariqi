@@ -11,8 +11,7 @@ public class Student {
         @Id
         @GeneratedValue(strategy = GenerationType.IDENTITY)
         private long id;
-        @Lob
-        @Column(columnDefinition = "LONGTEXT")
+        @Column(columnDefinition = "TEXT")
         private String photoBase64;
         @Column(nullable = false)
         private String schoolId;
