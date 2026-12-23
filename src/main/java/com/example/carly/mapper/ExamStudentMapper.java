@@ -15,7 +15,8 @@ public class ExamStudentMapper {
                 examStudent.getExamSlotId(),
                 examStudent.getCategory(),
                 examStudent.getStatus(),
-                examStudent.getResult()
+                examStudent.getResult(),
+                examStudent.getDate()
         );
     }
 
