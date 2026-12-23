@@ -43,6 +43,14 @@ public class InstructorService {
         existing.setPlaceOfBirth(patch.getPlaceOfBirth());
         existing.setAddress(patch.getAddress());
         existing.setPhoneNumber(patch.getPhoneNumber());
+        existing.setLicenseNumber(patch.getLicenseNumber());
+        if (patch.getCategories() != null) {
+            existing.getCategories().clear();
+            existing.getCategories().addAll(patch.getCategories());
+        }
+        if (patch.getStatus() != null) {
+            existing.setStatus(patch.getStatus());
+        }
         return instructorRepository.save(existing);
     }
 

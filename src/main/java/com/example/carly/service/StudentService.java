@@ -133,6 +133,7 @@ public class StudentService {
         existing.setStatus(patch.getStatus());
         existing.setBirthDate(patch.getBirthDate());
         existing.setPlaceOfBirth(patch.getPlaceOfBirth());
+        existing.setGender(patch.getGender());
         existing.setFatherName(patch.getFatherName());
         existing.setMotherName(patch.getMotherName());
         existing.setAddress(patch.getAddress());

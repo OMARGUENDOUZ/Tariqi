@@ -21,8 +21,7 @@ public class Invoice {
     private BigDecimal totalAmount;
     private BigDecimal paidAmount;
 
-    @Lob
-    @Column(columnDefinition = "LONGTEXT")
+    @Column(columnDefinition = "TEXT")
     private String breakdown; // JSON string of line items
 
     @Transient

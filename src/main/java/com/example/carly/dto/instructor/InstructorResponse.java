@@ -1,6 +1,9 @@
 package com.example.carly.dto.instructor;
 
+import com.example.carly.model.InstructorStatus;
+
 import java.util.Date;
+import java.util.List;
 
 public record InstructorResponse(
         Long id,
@@ -9,6 +12,9 @@ public record InstructorResponse(
         Date birthDate,
         String placeOfBirth,
         String address,
-        String phoneNumber
+        String phone,
+        String licenseNumber,
+        List<String> categories,
+        InstructorStatus status
 ) {
 }
