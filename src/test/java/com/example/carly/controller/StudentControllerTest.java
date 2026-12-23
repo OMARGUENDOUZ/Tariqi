@@ -46,9 +46,12 @@ class StudentControllerTest {
     private StudentMapper studentMapper;
 
     private StudentResponse buildResponse(long id) {
-        return new StudentResponse(id, null, "S001", "I001", StudentStatus.REGISTERED,
-                "Ali", "Benali", new Date(), "Alger", "Rue 1", "0600000000",
-                LicenseCategory.B, Collections.emptyList(), ExamCategory.CODE);
+        HumanName name = new HumanName();
+        name.setFirstName("Ali");
+        name.setLastName("Benali");
+        return new StudentResponse(id, null, "S001", "I001", new Date(), new Date(),
+                StudentStatus.REGISTERED, name, new Date(), "Alger", GenderType.MALE, null, null,
+                "Rue 1", "0600000000", LicenseCategory.B, Collections.emptyList(), ExamCategory.CODE);
     }
 
     @Test
@@ -87,7 +90,8 @@ class StudentControllerTest {
     @WithMockUser
     void save_validBody_returns201() throws Exception {
         StudentRequest req = new StudentRequest(null, "S001", "I001", StudentStatus.REGISTERED,
-                "Ali", "Benali", new Date(), "Alger", "Rue 1", "0600000000",
+                new StudentRequest.Name("Ali", "Benali"), new Date(), "Alger", GenderType.MALE, null, null,
+                "Rue 1", "0600000000", new Date(), new Date(),
                 LicenseCategory.B, Collections.emptyList());
         Student s = new Student();
         s.setId(1L);
