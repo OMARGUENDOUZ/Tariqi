@@ -31,4 +31,6 @@ public interface ExamRepository extends JpaRepository<@NonNull ExamStudent, @Non
     boolean existsByStudentIdAndCategoryAndResult(Long studentId, ExamCategory category, ExamResult result);
 
     boolean existsByStudentIdAndCategoryAndStatus(Long studentId, ExamCategory category, ExamStatus status);
+
+    void deleteByStudentId(Long studentId);
 }
