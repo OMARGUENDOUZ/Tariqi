@@ -28,6 +28,8 @@ public interface ExamRepository extends JpaRepository<@NonNull ExamStudent, @Non
 
     List<ExamStudent> findByExamSlotId(Long examSlotId);
 
+    boolean existsByExamSlotId(Long examSlotId);
+
     boolean existsByStudentIdAndCategoryAndResult(Long studentId, ExamCategory category, ExamResult result);
 
     boolean existsByStudentIdAndCategoryAndStatus(Long studentId, ExamCategory category, ExamStatus status);

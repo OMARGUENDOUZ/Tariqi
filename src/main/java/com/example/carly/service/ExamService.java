@@ -13,6 +13,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -87,8 +88,12 @@ public class ExamService {
     public ExamStudent registerStudentForExam(Long studentId, Long examSlotId, ExamCategory category) {
         Student student = studentRepository.findById(studentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Student", studentId));
-        ExamSlot slot = examSlotRepository.findById(examSlotId)
+        ExamSlot slot = examSlotRepository.findByIdForUpdate(examSlotId)
                 .orElseThrow(() -> new ResourceNotFoundException("ExamSlot", examSlotId));
+
+        if (!slot.isActive()) {
+            throw new ExamRegistrationException("Exam slot is not active");
+        }
 
         checkEligibility(student, category);
 
@@ -107,21 +112,24 @@ public class ExamService {
             throw new ExamRegistrationException("Exam slot is full for category " + category);
         }
 
+        LocalDate slotDate = slot.getExamDate();
+
+        boolean hasExamOnDate = examRepository.findByStudentId(student.getId()).stream()
+                .anyMatch(e -> e.getDate() != null
+                        && e.getResult() != ExamResult.FAIL
+                        && new java.sql.Date(e.getDate().getTime()).toLocalDate().equals(slotDate));
+
+        if (hasExamOnDate) {
+            throw new ExamRegistrationException("Student already has an exam scheduled on this date");
+        }
+
         ExamStudent registration = new ExamStudent();
         registration.setStudentId(student.getId());
         registration.setExamSlotId(slot.getId());
         registration.setCategory(category);
         registration.setStatus(ExamStatus.PLANNED);
         registration.setResult(ExamResult.PENDING);
-        registration.setDate(java.sql.Date.valueOf(slot.getExamDate()));
-
-        boolean hasExamOnDate = examRepository.findByStudentId(registration.getStudentId()).stream()
-                .anyMatch(e -> e.getDate().equals(registration.getDate())
-                        && e.getResult() != ExamResult.FAIL);
-
-        if (hasExamOnDate) {
-            throw new ExamRegistrationException("Student already has an exam scheduled on this date");
-        }
+        registration.setDate(java.sql.Date.valueOf(slotDate));
 
         return examRepository.save(registration);
     }

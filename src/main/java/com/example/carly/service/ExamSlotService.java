@@ -1,7 +1,9 @@
 package com.example.carly.service;
 
+import com.example.carly.exception.BusinessRuleException;
 import com.example.carly.exception.ResourceNotFoundException;
 import com.example.carly.model.ExamSlot;
+import com.example.carly.repository.ExamRepository;
 import com.example.carly.repository.ExamSlotRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -14,9 +16,11 @@ import java.util.Optional;
 public class ExamSlotService {
 
     private final ExamSlotRepository examSlotRepository;
+    private final ExamRepository examRepository;
 
-    public ExamSlotService(ExamSlotRepository examSlotRepository) {
+    public ExamSlotService(ExamSlotRepository examSlotRepository, ExamRepository examRepository) {
         this.examSlotRepository = examSlotRepository;
+        this.examRepository = examRepository;
     }
 
     public List<ExamSlot> findAll() {
@@ -53,6 +57,10 @@ public class ExamSlotService {
     public void deleteById(long id) {
         if (!examSlotRepository.existsById(id)) {
             throw new ResourceNotFoundException("ExamSlot", id);
+        }
+        if (examRepository.existsByExamSlotId(id)) {
+            throw new BusinessRuleException("SLOT_HAS_REGISTRATIONS",
+                    "Exam slot has registrations and cannot be deleted");
         }
         examSlotRepository.deleteById(id);
     }
