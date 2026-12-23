@@ -4,7 +4,6 @@ import com.example.carly.dto.student.StudentRequest;
 import com.example.carly.dto.student.StudentResponse;
 import com.example.carly.model.HumanName;
 import com.example.carly.model.Student;
-import com.example.carly.model.StudentStatus;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -44,7 +43,7 @@ public class StudentMapper {
         student.setPhotoBase64(request.photoBase64());
         student.setSchoolId(request.schoolId());
         student.setInscriptionId(request.inscriptionId());
-        student.setStatus(request.status() != null ? request.status() : StudentStatus.REGISTERED);
+        student.setStatus(request.status());
         student.setBirthDate(request.birthDate());
         student.setPlaceOfBirth(request.placeOfBirth());
         student.setGender(request.gender());
@@ -53,9 +52,7 @@ public class StudentMapper {
         student.setAddress(request.address());
         student.setPhoneNumber(request.phoneNumber());
         student.setInscriptionSchoolDate(request.inscriptionSchoolDate());
-        student.setInscriptionDate(request.inscriptionDate() != null
-                ? request.inscriptionDate()
-                : request.inscriptionSchoolDate());
+        student.setInscriptionDate(request.inscriptionDate());
         student.setRequestedLicense(request.requestedLicense());
         student.setOwnedLicense(request.ownedLicense());
 
