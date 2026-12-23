@@ -21,7 +21,7 @@ public record StudentRequest(
         HumanName motherName,
         @NotBlank String address,
         @NotBlank String phoneNumber,
-        @NotNull Date inscriptionSchoolDate,
+        Date inscriptionSchoolDate,
         Date inscriptionDate,
         @NotNull LicenseCategory requestedLicense,
         List<License> ownedLicense

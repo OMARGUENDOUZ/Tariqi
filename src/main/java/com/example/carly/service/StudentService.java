@@ -15,6 +15,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -120,6 +121,15 @@ public class StudentService {
     }
 
     public Student create(Student student) {
+        if (student.getStatus() == null) {
+            student.setStatus(StudentStatus.REGISTERED);
+        }
+        if (student.getInscriptionSchoolDate() == null) {
+            student.setInscriptionSchoolDate(new Date());
+        }
+        if (student.getInscriptionDate() == null) {
+            student.setInscriptionDate(student.getInscriptionSchoolDate());
+        }
         return studentRepository.save(student);
     }
 
@@ -127,21 +137,41 @@ public class StudentService {
         Student existing = studentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Student", id));
         existing.setName(patch.getName());
-        existing.setPhotoBase64(patch.getPhotoBase64());
         existing.setSchoolId(patch.getSchoolId());
-        existing.setInscriptionId(patch.getInscriptionId());
-        existing.setStatus(patch.getStatus());
         existing.setBirthDate(patch.getBirthDate());
-        existing.setPlaceOfBirth(patch.getPlaceOfBirth());
-        existing.setGender(patch.getGender());
-        existing.setFatherName(patch.getFatherName());
-        existing.setMotherName(patch.getMotherName());
         existing.setAddress(patch.getAddress());
         existing.setPhoneNumber(patch.getPhoneNumber());
-        existing.setInscriptionDate(patch.getInscriptionDate());
-        existing.setInscriptionSchoolDate(patch.getInscriptionSchoolDate());
         existing.setRequestedLicense(patch.getRequestedLicense());
-        existing.setOwnedLicense(patch.getOwnedLicense());
+        if (patch.getPhotoBase64() != null) {
+            existing.setPhotoBase64(patch.getPhotoBase64());
+        }
+        if (patch.getInscriptionId() != null) {
+            existing.setInscriptionId(patch.getInscriptionId());
+        }
+        if (patch.getStatus() != null) {
+            existing.setStatus(patch.getStatus());
+        }
+        if (patch.getPlaceOfBirth() != null) {
+            existing.setPlaceOfBirth(patch.getPlaceOfBirth());
+        }
+        if (patch.getGender() != null) {
+            existing.setGender(patch.getGender());
+        }
+        if (patch.getFatherName() != null) {
+            existing.setFatherName(patch.getFatherName());
+        }
+        if (patch.getMotherName() != null) {
+            existing.setMotherName(patch.getMotherName());
+        }
+        if (patch.getInscriptionDate() != null) {
+            existing.setInscriptionDate(patch.getInscriptionDate());
+        }
+        if (patch.getInscriptionSchoolDate() != null) {
+            existing.setInscriptionSchoolDate(patch.getInscriptionSchoolDate());
+        }
+        if (patch.getOwnedLicense() != null) {
+            existing.setOwnedLicense(patch.getOwnedLicense());
+        }
         return studentRepository.save(existing);
     }
 
