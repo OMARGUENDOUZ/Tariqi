@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 public record ExamSlotRequest(
         @NotNull LocalDate examDate,
         @NotBlank String wilaya,
-        @NotNull LocalDateTime deadlineList,
+        LocalDateTime deadlineList,
         String center,
         Boolean active
 ) {

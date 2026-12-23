@@ -4,7 +4,10 @@ import com.example.carly.dto.instructor.InstructorRequest;
 import com.example.carly.dto.instructor.InstructorResponse;
 import com.example.carly.model.HumanName;
 import com.example.carly.model.Instructor;
+import com.example.carly.model.InstructorStatus;
 import org.springframework.stereotype.Component;
+
+import java.util.ArrayList;
 
 @Component
 public class InstructorMapper {
@@ -17,7 +20,10 @@ public class InstructorMapper {
                 instructor.getBirthDate(),
                 instructor.getPlaceOfBirth(),
                 instructor.getAddress(),
-                instructor.getPhoneNumber()
+                instructor.getPhoneNumber(),
+                instructor.getLicenseNumber(),
+                instructor.getCategories() != null ? new ArrayList<>(instructor.getCategories()) : new ArrayList<>(),
+                instructor.getStatus()
         );
     }
 
@@ -32,7 +38,10 @@ public class InstructorMapper {
         instructor.setBirthDate(request.birthDate());
         instructor.setPlaceOfBirth(request.placeOfBirth());
         instructor.setAddress(request.address());
-        instructor.setPhoneNumber(request.phoneNumber());
+        instructor.setPhoneNumber(request.phone());
+        instructor.setLicenseNumber(request.licenseNumber());
+        instructor.setCategories(request.categories() != null ? new ArrayList<>(request.categories()) : new ArrayList<>());
+        instructor.setStatus(request.status() != null ? request.status() : InstructorStatus.ACTIVE);
 
         return instructor;
     }

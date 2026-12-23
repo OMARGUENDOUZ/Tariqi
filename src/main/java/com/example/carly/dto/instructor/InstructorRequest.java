@@ -1,15 +1,21 @@
 package com.example.carly.dto.instructor;
 
-import jakarta.validation.constraints.NotNull;
+import com.example.carly.model.InstructorStatus;
+import com.fasterxml.jackson.annotation.JsonAlias;
+import jakarta.validation.constraints.NotBlank;
 
 import java.util.Date;
+import java.util.List;
 
 public record InstructorRequest(
-        @NotNull String firstName,
-        @NotNull String lastName,
+        @NotBlank String firstName,
+        @NotBlank String lastName,
         Date birthDate,
         String placeOfBirth,
         String address,
-        @NotNull String phoneNumber
+        @NotBlank @JsonAlias("phoneNumber") String phone,
+        String licenseNumber,
+        List<String> categories,
+        InstructorStatus status
 ) {
 }
