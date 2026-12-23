@@ -12,7 +12,9 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class StudentService {
@@ -54,8 +56,16 @@ public class StudentService {
     }
 
     private void populateTransientFields(List<Student> students) {
+        if (students.isEmpty()) {
+            return;
+        }
+
+        List<Long> studentIds = students.stream().map(Student::getId).toList();
+        Map<Long, List<ExamStudent>> examsByStudent = examRepository.findByStudentIdIn(studentIds).stream()
+                .collect(Collectors.groupingBy(ExamStudent::getStudentId));
+
         for (Student student : students) {
-            List<ExamStudent> exams = examRepository.findByStudentId(student.getId());
+            List<ExamStudent> exams = examsByStudent.getOrDefault(student.getId(), List.of());
 
             if (!exams.isEmpty()) {
                 exams.stream()
