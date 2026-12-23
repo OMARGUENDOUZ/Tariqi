@@ -20,6 +20,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -46,7 +47,7 @@ class ExamControllerTest {
     private ExamStudentMapper examStudentMapper;
 
     private ExamStudentResponse buildResponse(long id) {
-        return new ExamStudentResponse(id, 1L, 10L, ExamCategory.CODE, ExamStatus.PLANNED, ExamResult.PENDING);
+        return new ExamStudentResponse(id, 1L, 10L, ExamCategory.CODE, ExamStatus.PLANNED, ExamResult.PENDING, new Date());
     }
 
     @Test
