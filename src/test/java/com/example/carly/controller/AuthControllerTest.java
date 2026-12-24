@@ -18,6 +18,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.server.ResponseStatusException;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -37,7 +38,7 @@ class AuthControllerTest {
     private AuthService authService;
 
     @Test
-    void login_validCredentials_returns200() throws Exception {
+    void login_validCredentials_setsHttpOnlyCookieAndReturnsUser() throws Exception {
         LoginRequest request = new LoginRequest("admin@autoecole.com", "admin123");
         AuthResponse response = new AuthResponse("jwt-token", new AuthUserDto(1L, "admin@autoecole.com", "Admin", "ADMIN"));
 
@@ -47,8 +48,11 @@ class AuthControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.token").value("jwt-token"))
-                .andExpect(jsonPath("$.user.email").value("admin@autoecole.com"));
+                .andExpect(header().string("Set-Cookie", containsString("auth_token=jwt-token")))
+                .andExpect(header().string("Set-Cookie", containsString("HttpOnly")))
+                .andExpect(jsonPath("$.token").doesNotExist())
+                .andExpect(jsonPath("$.email").value("admin@autoecole.com"))
+                .andExpect(jsonPath("$.role").value("ADMIN"));
     }
 
     @Test
@@ -75,8 +79,10 @@ class AuthControllerTest {
 
     @Test
     @WithMockUser
-    void logout_returns204() throws Exception {
+    void logout_returns204AndClearsCookie() throws Exception {
         mockMvc.perform(post("/api/v1/auth/logout"))
-                .andExpect(status().isNoContent());
+                .andExpect(status().isNoContent())
+                .andExpect(header().string("Set-Cookie", containsString("auth_token=")))
+                .andExpect(header().string("Set-Cookie", containsString("Max-Age=0")));
     }
 }
