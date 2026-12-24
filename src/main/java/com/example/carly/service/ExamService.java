@@ -38,19 +38,22 @@ public class ExamService {
     }
 
     public List<ExamStudent> findWithFilter(ExamStudentFilter filter) {
+        List<ExamStudent> base;
         if (filter.examSlotId() != null) {
-            return examRepository.findByExamSlotId(filter.examSlotId());
+            base = examRepository.findByExamSlotId(filter.examSlotId());
+        } else if (filter.studentId() != null) {
+            base = examRepository.findByStudentId(filter.studentId());
+        } else if (filter.status() != null) {
+            base = examRepository.findByStatus(filter.status());
+        } else {
+            return examRepository.findAll();
         }
-        if (filter.studentId() != null && filter.status() != null) {
-            return examRepository.findByStudentIdAndStatus(filter.studentId(), filter.status());
-        }
-        if (filter.studentId() != null) {
-            return examRepository.findByStudentId(filter.studentId());
-        }
-        if (filter.status() != null) {
-            return examRepository.findByStatus(filter.status());
-        }
-        return examRepository.findAll();
+
+        return base.stream()
+                .filter(e -> filter.examSlotId() == null || filter.examSlotId().equals(e.getExamSlotId()))
+                .filter(e -> filter.studentId() == null || filter.studentId().equals(e.getStudentId()))
+                .filter(e -> filter.status() == null || filter.status() == e.getStatus())
+                .toList();
     }
 
     public Page<ExamStudent> findAll(Pageable pageable) {
@@ -135,13 +138,13 @@ public class ExamService {
     }
 
     private void checkEligibility(Student student, ExamCategory category) {
-        if (category == ExamCategory.CODE) {
-            boolean alreadyPassed = examRepository.existsByStudentIdAndCategoryAndResult(student.getId(),
-                    ExamCategory.CODE, ExamResult.PASS);
-            if (alreadyPassed) {
-                throw new ExamRegistrationException("Student has already passed CODE exam.");
-            }
-        } else if (category == ExamCategory.CRENEAU) {
+        boolean alreadyPassed = examRepository.existsByStudentIdAndCategoryAndResult(student.getId(),
+                category, ExamResult.PASS);
+        if (alreadyPassed) {
+            throw new ExamRegistrationException("Student has already passed " + category + " exam.");
+        }
+
+        if (category == ExamCategory.CRENEAU) {
             boolean codePassed = examRepository.existsByStudentIdAndCategoryAndResult(student.getId(),
                     ExamCategory.CODE, ExamResult.PASS);
             if (!codePassed) {

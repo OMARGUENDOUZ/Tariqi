@@ -15,8 +15,11 @@ public class ExamStudent {
     private Long studentId;
     @JoinColumn(name = "exam_slot")
     private Long examSlotId;
+    @Enumerated(EnumType.STRING)
     private ExamCategory category;
+    @Enumerated(EnumType.STRING)
     private ExamStatus status;
+    @Enumerated(EnumType.STRING)
     private ExamResult result;
     private Date date;
 }

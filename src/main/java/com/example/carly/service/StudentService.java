@@ -15,6 +15,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -83,7 +84,8 @@ public class StudentService {
                         .filter(e -> e.getResult() != ExamResult.ABSENT_JUSTIFIED
                                 && e.getResult() != ExamResult.ABSENT_UNJUSTIFIED
                                 && e.getResult() != ExamResult.PENDING)
-                        .sorted((e1, e2) -> e2.getDate().compareTo(e1.getDate()))
+                        .sorted(Comparator.<ExamStudent, Date>comparing(ExamStudent::getDate,
+                                Comparator.nullsFirst(Comparator.<Date>naturalOrder())).reversed())
                         .findFirst()
                         .ifPresent(student::setLastExam);
             }
