@@ -41,9 +41,9 @@ public class ExamSlotController {
     @GetMapping
     public ResponseEntity<List<ExamSlotResponse>> findAll(
             @RequestParam(required = false) Boolean active) {
-        List<ExamSlot> examSlots = Boolean.TRUE.equals(active)
-                ? examSlotService.findAllActive()
-                : examSlotService.findAll();
+        List<ExamSlot> examSlots = active == null
+                ? examSlotService.findAll()
+                : examSlotService.findByActive(active);
         return ResponseEntity.ok(
                 examSlots.stream().map(examSlotMapper::toResponse).toList()
         );

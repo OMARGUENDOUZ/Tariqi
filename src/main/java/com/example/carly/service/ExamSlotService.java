@@ -32,7 +32,11 @@ public class ExamSlotService {
     }
 
     public List<ExamSlot> findAllActive() {
-        return examSlotRepository.findByActive(true);
+        return findByActive(true);
+    }
+
+    public List<ExamSlot> findByActive(boolean active) {
+        return examSlotRepository.findByActive(active);
     }
 
     public Optional<ExamSlot> findById(long id) {
