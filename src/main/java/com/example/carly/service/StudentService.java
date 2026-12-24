@@ -40,25 +40,33 @@ public class StudentService {
         this.invoiceRepository = invoiceRepository;
     }
 
-    public List<Student> findWithFilters(StudentFilterDto filters) {
-        List<Student> students = studentRepository.findAll(
-                Specification.where(StudentSpecifications.hasFirstName(filters.getFirstName()))
-                        .and(StudentSpecifications.hasLastName(filters.getLastName()))
-                        .and(StudentSpecifications.hasFatherFirstName(filters.getFatherFirstName()))
-                        .and(StudentSpecifications.hasFatherLastName(filters.getFatherLastName()))
-                        .and(StudentSpecifications.hasMotherFirstName(filters.getMotherFirstName()))
-                        .and(StudentSpecifications.hasMotherLastName(filters.getMotherLastName()))
-                        .and(StudentSpecifications.hasPhoneNumber(filters.getPhoneNumber()))
-                        .and(StudentSpecifications.hasGender(filters.getGender()))
-                        .and(StudentSpecifications.hasRequestedLicense(filters.getRequestedLicense()))
-                        .and(StudentSpecifications.hasStatus(filters.getStatus()))
-                        .and(StudentSpecifications.hasExamStatus(filters.getExamStatus()))
-                        .and(StudentSpecifications.hasExamOnDate(filters.getExamDate()))
-                        .and(StudentSpecifications.hasExamCategory(filters.getExamCategory()))
-                        .and(StudentSpecifications.hasExamResult(filters.getExamResult())));
+    private Specification<Student> buildSpecification(StudentFilterDto filters) {
+        return Specification.where(StudentSpecifications.hasFirstName(filters.getFirstName()))
+                .and(StudentSpecifications.hasLastName(filters.getLastName()))
+                .and(StudentSpecifications.hasFatherFirstName(filters.getFatherFirstName()))
+                .and(StudentSpecifications.hasFatherLastName(filters.getFatherLastName()))
+                .and(StudentSpecifications.hasMotherFirstName(filters.getMotherFirstName()))
+                .and(StudentSpecifications.hasMotherLastName(filters.getMotherLastName()))
+                .and(StudentSpecifications.hasPhoneNumber(filters.getPhoneNumber()))
+                .and(StudentSpecifications.hasGender(filters.getGender()))
+                .and(StudentSpecifications.hasRequestedLicense(filters.getRequestedLicense()))
+                .and(StudentSpecifications.hasStatus(filters.getStatus()))
+                .and(StudentSpecifications.hasExamStatus(filters.getExamStatus()))
+                .and(StudentSpecifications.hasExamOnDate(filters.getExamDate()))
+                .and(StudentSpecifications.hasExamCategory(filters.getExamCategory()))
+                .and(StudentSpecifications.hasExamResult(filters.getExamResult()));
+    }
 
+    public List<Student> findWithFilters(StudentFilterDto filters) {
+        List<Student> students = studentRepository.findAll(buildSpecification(filters));
         populateTransientFields(students);
         return students;
+    }
+
+    public Page<Student> findAll(StudentFilterDto filters, Pageable pageable) {
+        Page<Student> page = studentRepository.findAll(buildSpecification(filters), pageable);
+        populateTransientFields(page.getContent());
+        return page;
     }
 
     public Page<Student> findAll(Pageable pageable) {

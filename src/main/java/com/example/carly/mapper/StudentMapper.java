@@ -10,9 +10,17 @@ import org.springframework.stereotype.Component;
 public class StudentMapper {
 
     public StudentResponse toResponse(Student student) {
+        return build(student, true);
+    }
+
+    public StudentResponse toListResponse(Student student) {
+        return build(student, false);
+    }
+
+    private StudentResponse build(Student student, boolean includePhoto) {
         return new StudentResponse(
                 student.getId(),
-                student.getPhotoBase64(),
+                includePhoto ? student.getPhotoBase64() : null,
                 student.getSchoolId(),
                 student.getInscriptionId(),
                 student.getInscriptionDate(),

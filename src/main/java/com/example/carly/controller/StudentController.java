@@ -42,13 +42,14 @@ public class StudentController {
     @GetMapping
     public ResponseEntity<List<StudentResponse>> searchStudents(StudentFilterDto filters) {
         List<Student> students = studentService.findWithFilters(filters);
-        return ResponseEntity.ok(students.stream().map(studentMapper::toResponse).toList());
+        return ResponseEntity.ok(students.stream().map(studentMapper::toListResponse).toList());
     }
 
     @GetMapping("/page")
     public ResponseEntity<Page<StudentResponse>> findAllPaged(
+            StudentFilterDto filters,
             @PageableDefault(size = 20, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
-        return ResponseEntity.ok(studentService.findAll(pageable).map(studentMapper::toResponse));
+        return ResponseEntity.ok(studentService.findAll(filters, pageable).map(studentMapper::toListResponse));
     }
 
     @PostMapping("/{id}/photo")
