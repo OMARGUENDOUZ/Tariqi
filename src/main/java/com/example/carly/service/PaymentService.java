@@ -57,6 +57,10 @@ public class PaymentService {
     @Transactional
     public Payment create(Payment payment) {
         validateAmount(payment.getAmount());
+        ensureStudentExists(payment.getStudent());
+        if (payment.getDate() == null) {
+            payment.setDate(new Date());
+        }
         return paymentRepository.save(payment);
     }
 
@@ -65,6 +69,7 @@ public class PaymentService {
         Payment existing = paymentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Payment", id));
         if (patch.getStudent() != null) {
+            ensureStudentExists(patch.getStudent());
             existing.setStudent(patch.getStudent());
         }
         if (patch.getStatus() != null) {
@@ -86,6 +91,15 @@ public class PaymentService {
             throw new ResourceNotFoundException("Payment", id);
         }
         paymentRepository.deleteById(id);
+    }
+
+    private void ensureStudentExists(Student student) {
+        if (student == null || student.getId() == null) {
+            throw new BusinessRuleException("PAYMENT_STUDENT_REQUIRED", "A payment must be linked to a student");
+        }
+        if (!studentRepository.existsById(student.getId())) {
+            throw new ResourceNotFoundException("Student", student.getId());
+        }
     }
 
     private void validateAmount(BigDecimal amount) {

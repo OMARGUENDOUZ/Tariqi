@@ -1,5 +1,6 @@
 package com.example.carly.controller;
 
+import com.example.carly.dto.payment.PaymentRecordRequest;
 import com.example.carly.dto.payment.PaymentRequest;
 import com.example.carly.dto.payment.PaymentResponse;
 import com.example.carly.mapper.PaymentMapper;
@@ -14,7 +15,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import java.math.BigDecimal;
 import java.net.URI;
 import java.util.List;
 
@@ -33,10 +33,14 @@ public class PaymentController {
 
     @PostMapping("/record")
     public ResponseEntity<PaymentResponse> recordPayment(
-            @RequestParam Long studentId,
-            @RequestParam BigDecimal amount) {
-        Payment payment = paymentService.recordPayment(studentId, amount);
-        return ResponseEntity.ok(paymentMapper.toResponse(payment));
+            @RequestBody @Valid PaymentRecordRequest body,
+            UriComponentsBuilder uriComponentsBuilder) {
+        Payment payment = paymentService.recordPayment(body.studentId(), body.amount());
+        URI location = uriComponentsBuilder
+                .path("/api/v1/payments/{id}")
+                .buildAndExpand(payment.getId())
+                .toUri();
+        return ResponseEntity.created(location).body(paymentMapper.toResponse(payment));
     }
 
     @GetMapping("/{id}")

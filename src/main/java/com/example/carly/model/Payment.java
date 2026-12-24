@@ -15,6 +15,7 @@ public class Payment {
     @ManyToOne
     @JoinColumn(name = "student_id")
     private Student student;
+    @Enumerated(EnumType.STRING)
     private PaymentStatus status;
     private BigDecimal amount;
     private Date date;
