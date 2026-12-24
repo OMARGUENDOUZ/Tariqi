@@ -44,18 +44,14 @@ public class FinanceService {
 
         InvoiceCalculator.InvoiceCalculationResult result = invoiceCalculator.calculate(student, pricing, exams);
 
-        List<Payment> payments = paymentRepository.findAll().stream()
-                .filter(p -> p.getStudent().getId() == studentId)
-                .toList();
+        List<Payment> payments = paymentRepository.findByStudent_Id(studentId);
 
         BigDecimal paidAmount = payments.stream()
                 .map(Payment::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        Invoice invoice = invoiceRepository.findAll().stream()
-                .filter(i -> i.getStudentId().equals(studentId))
-                .findFirst()
-                .orElse(new Invoice());
+        Invoice invoice = invoiceRepository.findFirstByStudentIdOrderByIdAsc(studentId)
+                .orElseGet(Invoice::new);
 
         invoice.setStudentId(studentId);
         invoice.setBaseCourseFee(pricing.getBaseCourseFee());

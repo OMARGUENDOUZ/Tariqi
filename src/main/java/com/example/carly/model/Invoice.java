@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 
 @Entity
 @Data
+@Table(uniqueConstraints = @UniqueConstraint(name = "uk_invoice_student", columnNames = "student_id"))
 public class Invoice {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
