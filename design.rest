@@ -1,125 +1,208 @@
-### Login
-POST http://localhost:8080/api/v1/auth/login
+@baseUrl = http://localhost:8080/api/v1
+
+### Login (pose le cookie auth_token; l'extension REST Client le conserve pour les requetes suivantes)
+POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-  "email": "test@example.com",
-  "password": "password"
+  "email": "admin@autoecole.com",
+  "password": "change-me"
 }
+
+### Utilisateur connecte
+GET {{baseUrl}}/auth/me
 
 ### Logout
-POST http://localhost:8080/api/v1/auth/logout
+POST {{baseUrl}}/auth/logout
 
-### Find student by id
-GET http://localhost:8080/api/v1/students/1
+### Find student by id (la photo est incluse ici)
+GET {{baseUrl}}/students/1
 
-### Search students
-GET http://localhost:8080/api/v1/students
+### Search students (liste filtree, sans photo)
+GET {{baseUrl}}/students?firstName=Omar&status=REGISTERED
+
+### Students pagines et filtres (sans photo)
+GET {{baseUrl}}/students/page?page=0&size=20&sort=id,asc&status=REGISTERED&requestedLicense=B
 
 ### Create student
-POST http://localhost:8080/api/v1/students
+POST {{baseUrl}}/students
 Content-Type: application/json
 
 {
-  "firstName": "Omar",
-  "lastName": "Guendouz"
+  "schoolId": "S001",
+  "name": { "firstName": "Omar", "lastName": "Guendouz" },
+  "birthDate": "1999-05-20",
+  "gender": "MALE",
+  "address": "12 rue des Lilas, Alger",
+  "phoneNumber": "0555000000",
+  "requestedLicense": "B",
+  "status": "REGISTERED"
 }
 
-### Update student
-PUT http://localhost:8080/api/v1/students/1
+### Update student (memes champs obligatoires que la creation)
+PUT {{baseUrl}}/students/1
 Content-Type: application/json
 
 {
-  "firstName": "Omar"
+  "schoolId": "S001",
+  "name": { "firstName": "Omar", "lastName": "Guendouz" },
+  "birthDate": "1999-05-20",
+  "address": "14 rue des Lilas, Alger",
+  "phoneNumber": "0555000000",
+  "requestedLicense": "B"
 }
 
-### Delete student
-DELETE http://localhost:8080/api/v1/students/1
+### Upload student photo (base64)
+POST {{baseUrl}}/students/1/photo
+Content-Type: application/json
+
+{
+  "photoBase64": "data:image/png;base64,iVBORw0KGgo="
+}
+
+### Delete student (ADMIN)
+DELETE {{baseUrl}}/students/1
 
 ### Find instructor by id
-GET http://localhost:8080/api/v1/instructors/1
+GET {{baseUrl}}/instructors/1
 
 ### Get all instructors
-GET http://localhost:8080/api/v1/instructors
+GET {{baseUrl}}/instructors
 
 ### Create instructor
-POST http://localhost:8080/api/v1/instructors
+POST {{baseUrl}}/instructors
 Content-Type: application/json
 
 {
   "firstName": "Ali",
-  "lastName": "Bennani"
+  "lastName": "Bennani",
+  "phone": "0666000000"
 }
 
 ### Update instructor
-PUT http://localhost:8080/api/v1/instructors/1
+PUT {{baseUrl}}/instructors/1
 Content-Type: application/json
 
 {
-  "firstName": "Ali"
+  "firstName": "Ali",
+  "lastName": "Bennani",
+  "phone": "0666000001"
 }
 
-### Delete instructor
-DELETE http://localhost:8080/api/v1/instructors/1
+### Delete instructor (ADMIN)
+DELETE {{baseUrl}}/instructors/1
 
 ### Find exam student by id
-GET http://localhost:8080/api/v1/exam-students/1
+GET {{baseUrl}}/exam-students/1
 
-### Filter by status
-GET http://localhost:8080/api/v1/exam-students?status=SCHEDULED
+### Filter by status (PLANNED, SCHEDULED, CANCELLED, PASSED, FAILED)
+GET {{baseUrl}}/exam-students?status=PLANNED
 
 ### Filter by student
-GET http://localhost:8080/api/v1/exam-students?studentId=1
+GET {{baseUrl}}/exam-students?studentId=1
 
-### Filter by exam slot
-GET http://localhost:8080/api/v1/exam-students?examSlotId=1
+### Filter by exam slot (les filtres se combinent)
+GET {{baseUrl}}/exam-students?examSlotId=1&status=PLANNED
 
-### Register student for exam
-POST http://localhost:8080/api/v1/exam-students
+### Register student for exam (le statut PLANNED et la date du creneau sont fixes par le serveur)
+POST {{baseUrl}}/exam-students
 Content-Type: application/json
 
 {
   "studentId": 1,
   "examSlotId": 2,
-  "category": "B"
+  "category": "CODE"
 }
 
-### Update exam student result
-PUT http://localhost:8080/api/v1/exam-students/1
+### Update exam student result (PASS, FAIL, PENDING, ABSENT_JUSTIFIED, ABSENT_UNJUSTIFIED)
+PUT {{baseUrl}}/exam-students/1
 Content-Type: application/json
 
 {
-  "result": "PASSED",
-  "status": "COMPLETED"
+  "result": "PASS"
 }
 
-### Delete exam student
-DELETE http://localhost:8080/api/v1/exam-students/1
+### Delete exam student (ADMIN)
+DELETE {{baseUrl}}/exam-students/1
 
 ### Get all exam slots
-GET http://localhost:8080/api/v1/exam-slots
+GET {{baseUrl}}/exam-slots
 
-### Get active exam slots
-GET http://localhost:8080/api/v1/exam-slots?active=true
+### Active / inactive exam slots
+GET {{baseUrl}}/exam-slots?active=true
+
+###
+GET {{baseUrl}}/exam-slots?active=false
 
 ### Find exam slot by id
-GET http://localhost:8080/api/v1/exam-slots/1
+GET {{baseUrl}}/exam-slots/1
 
-### Create exam slot
-POST http://localhost:8080/api/v1/exam-slots
+### Create exam slot (ADMIN)
+POST {{baseUrl}}/exam-slots
 Content-Type: application/json
 
 {
+  "examDate": "2027-01-15",
+  "wilaya": "Alger",
+  "center": "Centre Bab Ezzouar",
   "active": true
 }
 
-### Update exam slot
-PUT http://localhost:8080/api/v1/exam-slots/1
+### Update exam slot (ADMIN)
+PUT {{baseUrl}}/exam-slots/1
 Content-Type: application/json
 
 {
+  "examDate": "2027-01-15",
+  "wilaya": "Alger",
+  "center": "Centre Bab Ezzouar",
   "active": false
 }
 
-### Delete exam slot
-DELETE http://localhost:8080/api/v1/exam-slots/1
+### Delete exam slot (ADMIN)
+DELETE {{baseUrl}}/exam-slots/1
+
+### Pricing (ecriture: ADMIN)
+GET {{baseUrl}}/pricing
+
+###
+POST {{baseUrl}}/pricing
+Content-Type: application/json
+
+{
+  "licenseCategory": "B",
+  "baseCourseFee": 30000,
+  "examUnitFee": 2000,
+  "stampUnitFee": 300,
+  "active": true,
+  "maxVehicles": 2,
+  "candidatesPerVehicle": 20,
+  "billExamOnJustifiedAbsence": false,
+  "billStampOnJustifiedAbsence": false,
+  "billExamOnUnjustifiedAbsence": true,
+  "billStampOnUnjustifiedAbsence": true
+}
+
+### Generer / recalculer la facture d'un eleve (ADMIN, renvoie 201)
+POST {{baseUrl}}/invoices/generate/1
+
+### Invoices
+GET {{baseUrl}}/invoices
+
+###
+GET {{baseUrl}}/invoices/page?page=0&size=20
+
+### Enregistrer un paiement (ADMIN, corps JSON, renvoie 201)
+POST {{baseUrl}}/payments/record
+Content-Type: application/json
+
+{
+  "studentId": 1,
+  "amount": 10000
+}
+
+### Payments
+GET {{baseUrl}}/payments
+
+###
+GET {{baseUrl}}/payments/page?page=0&size=20

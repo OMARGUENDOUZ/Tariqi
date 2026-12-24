@@ -35,9 +35,15 @@ public class InvoiceController {
     }
 
     @PostMapping("/generate/{studentId}")
-    public ResponseEntity<InvoiceResponse> generate(@PathVariable Long studentId) {
+    public ResponseEntity<InvoiceResponse> generate(
+            @PathVariable Long studentId,
+            UriComponentsBuilder uriComponentsBuilder) {
         Invoice invoice = financeService.generateInvoice(studentId);
-        return ResponseEntity.ok(invoiceMapper.toResponse(invoice));
+        URI location = uriComponentsBuilder
+                .path("/api/v1/invoices/{id}")
+                .buildAndExpand(invoice.getId())
+                .toUri();
+        return ResponseEntity.created(location).body(invoiceMapper.toResponse(invoice));
     }
 
     @GetMapping("/{id}")
