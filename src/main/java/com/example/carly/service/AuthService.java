@@ -1,6 +1,7 @@
 package com.example.carly.service;
 
 import com.example.carly.dto.auth.AuthResponse;
+import com.example.carly.dto.auth.AuthUserDto;
 import com.example.carly.dto.auth.LoginRequest;
 import com.example.carly.mapper.UserMapper;
 import com.example.carly.model.User;
@@ -38,5 +39,9 @@ public class AuthService {
                 jwtService.generateToken(user),
                 userMapper.toAuthUserDto(user)
         );
+    }
+
+    public AuthUserDto me(User user) {
+        return userMapper.toAuthUserDto(user);
     }
 }
